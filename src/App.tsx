@@ -854,48 +854,37 @@ function Contact() {
   )
 }
 
-const footerColors = ['#ff4fd8', '#8b5cf6', '#ff9f43', '#22d3ee', '#a3e635', '#f43f5e', '#facc15', '#38bdf8']
-const footerShapes = ['rounded-full', 'rounded-[30%]', 'rounded-[45%_45%_12%_12%]', 'rounded-[12%]']
+const NAME = 'JHONATAN'
+
+// Cada letra sube y se llena de degradado según el scroll, una detrás de otra; al pasar el mouse se levanta y se llena.
+function FooterLetter({ c, i, progress }: { c: string; i: number; progress: MotionValue<number> }) {
+  const start = (i / NAME.length) * 0.45
+  const y = useTransform(progress, [start, start + 0.45], ['45%', '0%'])
+  const fill = useTransform(progress, [start + 0.1, start + 0.55], ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'])
+  const pos = `${(i / (NAME.length - 1)) * 100}% 0`
+  return (
+    <motion.span style={{ y }} className="group relative inline-block">
+      <span className="text-outline block text-zinc-700 transition-transform duration-300 group-hover:-translate-y-[6%]">{c}</span>
+      <motion.span
+        style={{ clipPath: fill, backgroundSize: `${NAME.length * 100}% 100%`, backgroundPosition: pos }}
+        className="text-grad absolute inset-0 transition-[clip-path,translate] duration-300 group-hover:-translate-y-[6%] group-hover:[clip-path:inset(0)]!"
+      >
+        {c}
+      </motion.span>
+    </motion.span>
+  )
+}
 
 function Footer() {
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
   return (
-    <footer className="overflow-hidden px-4 pt-24 pb-10">
-      <motion.p
-        aria-label="Jhonatan"
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true }}
-        transition={{ staggerChildren: 0.07 }}
-        className="mx-auto flex max-w-6xl justify-center gap-[1vw]"
-      >
-        {'JHONATAN'.split('').map((c, i) => (
-          // Capas: entrada / arrastre / hover (motion) › ola continua (CSS) › forma con la letra.
-          <motion.span
-            key={i}
-            aria-hidden
-            variants={{
-              hidden: { y: -260, rotate: i % 2 ? 140 : -140, scale: 0.4, opacity: 0 },
-              show: { y: 0, rotate: 0, scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 260, damping: 11 } },
-            }}
-            whileHover={{ y: -34, rotate: i % 2 ? 360 : -360, scale: 1.12, transition: { type: 'spring', stiffness: 220, damping: 14 } }}
-            whileTap={{ scaleX: 1.3, scaleY: 0.7 }}
-            drag
-            dragSnapToOrigin
-            dragElastic={0.8}
-            dragTransition={{ bounceStiffness: 400, bounceDamping: 12 }}
-            className="w-[11vw] max-w-32 cursor-grab touch-none active:cursor-grabbing"
-          >
-            <span className="bob block" style={{ animationDelay: `${i * 0.14}s` }}>
-              <span
-                className={`grid aspect-square place-items-center font-display text-[7vw] text-ink shadow-[inset_0_-8px_0_rgba(0,0,0,0.18)] select-none lg:text-7xl ${footerShapes[i % footerShapes.length]}`}
-                style={{ background: footerColors[i % footerColors.length] }}
-              >
-                {c}
-              </span>
-            </span>
-          </motion.span>
+    <footer ref={ref} className="overflow-hidden px-4 pt-24 pb-10">
+      <p aria-hidden className="text-center font-display text-[14.5vw] leading-[0.9] whitespace-nowrap select-none">
+        {NAME.split('').map((c, i) => (
+          <FooterLetter key={i} c={c} i={i} progress={scrollYProgress} />
         ))}
-      </motion.p>
+      </p>
       <div className="mx-auto mt-14 flex max-w-6xl flex-col items-center justify-between gap-3 text-xs text-zinc-500 sm:flex-row">
         <p>
           © {new Date().getFullYear()} {profile.name} · Hecho con React, Vite, Motion y Claude Code

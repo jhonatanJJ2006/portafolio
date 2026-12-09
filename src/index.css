@@ -59,22 +59,6 @@ body {
 .marquee-rev {
   animation-direction: reverse;
 }
-/* Ola continua de las letras del footer (cada letra con su retraso). */
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  25% {
-    transform: translateY(-14px) rotate(-4deg);
-  }
-  50% {
-    transform: translateY(0) rotate(0deg);
-  }
-}
-.bob {
-  animation: bob 2.2s ease-in-out infinite;
-}
 /* Saludo del avatar: la mano gira desde el antebrazo y descansa un momento. */
 @keyframes hand-wave {
   0%,
@@ -121,8 +105,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .float,
-  .hand-wave,
-  .bob {
+  .hand-wave {
     animation: none;
   }
 }
