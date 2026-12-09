@@ -89,3 +89,7 @@ li {
 p {
   margin: 3px 0;
 }
+
+.row em {
+  white-space: nowrap;
+}

@@ -12,15 +12,17 @@ const chrome =
   ].find((p) => existsSync(p))
 if (!chrome) throw new Error('No encontré Chrome; define CHROME_PATH')
 
+// node scripts/cv-pdf.mjs [página] [salida]  (por defecto cv.html → public/cv.pdf)
+const [page = 'cv.html', outArg = 'public/cv.pdf'] = process.argv.slice(2)
 const port = 4790
-const out = resolve('public/cv.pdf')
+const out = resolve(outArg)
 const before = existsSync(out) ? statSync(out).mtimeMs : 0
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], {
   stdio: 'ignore',
 })
 
 try {
-  const url = `http://localhost:${port}/cv.html`
+  const url = `http://localhost:${port}/${page}`
   for (let i = 0; ; i++) {
     try {
       if ((await fetch(url)).ok) break
