@@ -54,10 +54,9 @@ function useSmoothScroll() {
 /* ---------- Texto ---------- */
 
 // Letras que suben desde una máscara, cuando entran en pantalla.
-function SplitText({ text, delay = 0, className }: { text: string; delay?: number; className?: string }) {
+function SplitText({ text, delay = 0, grad }: { text: string; delay?: number; grad?: boolean }) {
   return (
     <motion.span
-      className={className}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: '-40px' }}
@@ -71,8 +70,14 @@ function SplitText({ text, delay = 0, className }: { text: string; delay?: numbe
           <span className="inline-block whitespace-nowrap">
             {word.split('').map((c, i) => (
               <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                {/* background-clip:text no atraviesa letras animadas: cada letra lleva su trozo del degradado. */}
                 <motion.span
-                  className="inline-block"
+                  className={grad ? 'text-grad inline-block' : 'inline-block'}
+                  style={
+                    grad
+                      ? { backgroundSize: `${word.length * 100}% 100%`, backgroundPosition: `${word.length > 1 ? (i / (word.length - 1)) * 100 : 0}% 0` }
+                      : undefined
+                  }
                   variants={{ hidden: { y: '115%', rotate: 8 }, show: { y: 0, rotate: 0, transition: { duration: 0.8, ease } } }}
                 >
                   {c}
@@ -322,7 +327,7 @@ function Hero() {
         <SplitText text="Hi, I'm" delay={0.15} />
         <br className="sm:hidden" />
         <span className="hidden sm:inline"> </span>
-        <SplitText text="Jhonatan" delay={0.45} className="text-grad" />
+        <SplitText text="Jhonatan" delay={0.45} grad />
       </motion.h1>
 
       <motion.div style={{ y: avatarY, scale: avatarScale }} className="absolute inset-x-0 bottom-0 z-10 mx-auto w-[min(96vw,64svh,680px)]">
