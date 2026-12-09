@@ -385,8 +385,9 @@ function Hero() {
 
 function MarqueeRow({ items, reverse }: { items: Tech[]; reverse?: boolean }) {
   // La lista va dos veces seguidas para que el bucle no tenga salto; la copia es invisible para lectores de pantalla.
+  // La duración sale de la cantidad de tecnologías para que las dos filas avancen a ritmo parecido.
   return (
-    <ul className={`marquee flex w-max ${reverse ? 'marquee-rev' : ''}`}>
+    <ul className={`marquee flex w-max ${reverse ? 'marquee-rev' : ''}`} style={{ animationDuration: `${items.length * 3}s` }}>
       {[...items, ...items].map((s, i) => (
         <li key={i} aria-hidden={i >= items.length} className="mr-14 flex items-center gap-3">
           {s.slug ? (
@@ -406,8 +407,9 @@ function MarqueeRow({ items, reverse }: { items: Tech[]; reverse?: boolean }) {
 function Marquee() {
   return (
     <section aria-label="Tecnologías que uso" className="fade-x space-y-6 overflow-hidden border-y border-white/10 py-8">
-      <MarqueeRow items={stackRows[0]} />
-      <MarqueeRow items={stackRows[1]} reverse />
+      {/* Fila 1 de izquierda a derecha, fila 2 de derecha a izquierda. */}
+      <MarqueeRow items={stackRows[0]} reverse />
+      <MarqueeRow items={stackRows[1]} />
     </section>
   )
 }

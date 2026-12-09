@@ -58,7 +58,6 @@ body {
 }
 .marquee-rev {
   animation-direction: reverse;
-  animation-duration: 55s;
 }
 /* Ola continua de las letras del footer (cada letra con su retraso). */
 @keyframes bob {
@@ -121,7 +120,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee,
   .float,
   .hand-wave,
   .bob {
