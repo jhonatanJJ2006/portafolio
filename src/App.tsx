@@ -885,12 +885,9 @@ function Footer() {
           <FooterLetter key={i} c={c} i={i} progress={scrollYProgress} />
         ))}
       </p>
-      <div className="mx-auto mt-14 flex max-w-6xl flex-col items-center justify-between gap-3 text-xs text-zinc-500 sm:flex-row">
-        <p>
-          © {new Date().getFullYear()} {profile.name} · Hecho con React, Vite, Motion y Claude Code
-        </p>
-        <p>Avatar generado con IA · Emojis 3D: Microsoft Fluent (MIT)</p>
-      </div>
+      <p className="mt-14 text-center text-xs text-zinc-500">
+        © {new Date().getFullYear()} {profile.name} · Hecho con React, Vite y Motion
+      </p>
     </footer>
   )
 }
