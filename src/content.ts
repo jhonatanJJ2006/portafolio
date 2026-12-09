@@ -67,6 +67,10 @@ export type Project = {
   demo?: string
   code?: string
   status?: string
+  // Captura real (public/img). Sin captura se dibuja una portada con `accent`.
+  image?: string
+  mobileImage?: string
+  accent: string
 }
 
 export const projects: Project[] = [
@@ -78,6 +82,9 @@ export const projects: Project[] = [
     stack: ['Kotlin', 'Jetpack Compose', 'React', 'TypeScript', 'Supabase', 'Google Maps'],
     demo: 'https://gacelas.vercel.app',
     code: 'https://github.com/jhonatanJJ2006/Gacelas',
+    image: '/img/runcity.webp',
+    mobileImage: '/img/runcity-movil.webp',
+    accent: '#a855f7',
   },
   {
     name: 'vestiAI',
@@ -86,6 +93,7 @@ export const projects: Project[] = [
       'Digitaliza tus prendas, organiza el guardarropa, genera outfits con IA y planifica qué ponerte con un calendario. Backend con arquitectura DDD.',
     stack: ['Next.js', 'Convex', 'Better Auth', 'Turborepo', 'TypeScript'],
     status: 'En desarrollo · código privado',
+    accent: '#f472b6',
   },
   {
     name: 'Pelis',
@@ -93,8 +101,9 @@ export const projects: Project[] = [
     description:
       'Películas, series, anime y TV en vivo, con cuentas, inicio de sesión con Google y pagos de suscripción.',
     stack: ['Next.js', 'PostgreSQL', 'Prisma', 'Stripe', 'Better Auth'],
-    demo: 'https://pelis-original.vercel.app',
+    // Sin demo: el catálogo de producción sale vacío ahora mismo.
     code: 'https://github.com/jhonatanJJ2006/pelis-original',
+    accent: '#38bdf8',
   },
   {
     name: 'Defensa animada',
@@ -103,8 +112,41 @@ export const projects: Project[] = [
       'Diapositivas animadas en el navegador: navegación con teclado o control remoto, notas del orador sincronizadas en otra ventana, índice y recorrido guiado.',
     stack: ['TypeScript', 'HTML', 'CSS', 'Vercel'],
     demo: 'https://kekis.vercel.app',
+    image: '/img/defensa.webp',
+    accent: '#f59e0b',
   },
 ]
+
+export const services = [
+  { title: 'Frontend', text: 'Interfaces en React + TypeScript accesibles, rápidas y con animaciones que se sienten bien.' },
+  { title: 'Backend y nube', text: 'Firebase, Cloud Functions, Firestore, Supabase y PostgreSQL con Prisma.' },
+  { title: 'Facturación electrónica', text: 'Emisión de comprobantes con el SRI de Ecuador integrada al cobro.' },
+  { title: 'Apps móviles', text: 'Android nativo con Kotlin y Jetpack Compose, GPS y mapas en vivo.' },
+  { title: 'Pruebas y calidad', text: 'Vitest, Playwright y revisión de código en cada pull request.' },
+]
+
+// Herramientas de IA que uso en el día a día.
+export const aiTools = [
+  { name: 'Claude Code', text: 'Agente de programación dentro de VS Code: lee el repo, edita, corre pruebas y abre PRs.', icon: 'robot' },
+  { name: 'Subagentes', text: 'Exploración del código, planes y revisiones en paralelo para tareas grandes.', icon: 'rocket' },
+  { name: 'Skills', text: 'Flujos reutilizables: code review, QA en el navegador, deploy y documentación.', icon: 'puzzle' },
+  { name: 'MCP · Figma', text: 'Del diseño al código y de vuelta: leo frames, genero imágenes y componentes.', icon: 'sparkles' },
+  { name: 'MCP · ClickUp', text: 'Tickets, estados y comentarios conectados al trabajo en cada rama.', icon: 'gear' },
+  { name: 'Playwright', text: 'Pruebas end-to-end y capturas automáticas para validar cada cambio.', icon: 'bolt' },
+]
+
+// Sesión de ejemplo que se escribe sola en la terminal de la sección de IA.
+export const terminal = [
+  { kind: 'cmd', text: 'claude' },
+  { kind: 'out', text: '✻ Claude Code listo en ~/portafolio' },
+  { kind: 'cmd', text: 'agrega pruebas e2e al flujo de cobro y corre la suite' },
+  { kind: 'out', text: '● Explorando 14 archivos del flujo de cobro…' },
+  { kind: 'out', text: '● Escribiendo cobro.spec.ts (6 casos)' },
+  { kind: 'out', text: '● npm run test:e2e' },
+  { kind: 'ok', text: '✓ 6 passed (12.4s)' },
+  { kind: 'cmd', text: 'abre el PR con capturas' },
+  { kind: 'ok', text: '✓ PR listo para revisión' },
+] as const
 
 // Slugs de skillicons.dev (el mismo servicio del README de GitHub).
 export const stack: { slug: string; label: string }[] = [
