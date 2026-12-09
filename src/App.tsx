@@ -92,17 +92,17 @@ function SplitText({ text, delay = 0, grad }: { text: string; delay?: number; gr
 }
 
 // Máquina de escribir. Reserva el espacio del texto completo para no mover la página mientras escribe.
+// Escribir texto no es movimiento: corre aunque el sistema pida reducir animaciones.
 function Typewriter({ text, speed = 22, delay = 0, className }: { text: string; speed?: number; delay?: number; className?: string }) {
-  const reduce = useReducedMotion()
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: '-60px' })
   const [n, setN] = useState(0)
   useEffect(() => {
-    if (!inView || reduce || n >= text.length) return
+    if (!inView || n >= text.length) return
     const t = setTimeout(() => setN((v) => v + 1), n === 0 ? delay + speed : speed)
     return () => clearTimeout(t)
-  }, [inView, reduce, n, text.length, speed, delay])
-  const shown = reduce ? text : text.slice(0, n)
+  }, [inView, n, text.length, speed, delay])
+  const shown = text.slice(0, n)
   return (
     <span ref={ref} className={`grid ${className ?? ''}`}>
       <span className="sr-only">{text}</span>
@@ -118,12 +118,10 @@ function Typewriter({ text, speed = 22, delay = 0, className }: { text: string; 
 }
 
 function useRotatingTyping(words: string[]) {
-  const reduce = useReducedMotion()
   const [i, setI] = useState(0)
   const [text, setText] = useState('')
   const [del, setDel] = useState(false)
   useEffect(() => {
-    if (reduce) return
     const word = words[i % words.length]
     const full = !del && text === word
     const empty = del && text === ''
@@ -138,8 +136,8 @@ function useRotatingTyping(words: string[]) {
       full ? 1700 : del ? 35 : 75,
     )
     return () => clearTimeout(t)
-  }, [text, del, i, words, reduce])
-  return reduce ? words[0] : text
+  }, [text, del, i, words])
+  return text
 }
 
 /* ---------- Piezas ---------- */
@@ -689,12 +687,11 @@ function Projects() {
 function Terminal() {
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { margin: '-80px' })
-  const reduce = useReducedMotion()
   const [line, setLine] = useState(0)
   const [ch, setCh] = useState(0)
 
   useEffect(() => {
-    if (!inView || reduce) return
+    if (!inView) return
     if (line >= terminal.length) {
       const t = setTimeout(() => {
         setLine(0)
@@ -711,9 +708,9 @@ function Terminal() {
             setCh(0)
           }, cur.kind === 'cmd' ? 450 : 420)
     return () => clearTimeout(t)
-  }, [inView, reduce, line, ch])
+  }, [inView, line, ch])
 
-  const done = reduce ? terminal.length : line
+  const done = line
   const color = { cmd: 'text-white', out: 'text-zinc-400', ok: 'text-emerald-400' }
   return (
     <div ref={ref} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d12] shadow-2xl">
@@ -731,7 +728,7 @@ function Terminal() {
             {l.text}
           </p>
         ))}
-        {!reduce && line < terminal.length && terminal[line].kind === 'cmd' && (
+        {line < terminal.length && terminal[line].kind === 'cmd' && (
           <p className="text-white">
             <span className="text-fuchsia-400">❯ </span>
             {terminal[line].text.slice(0, ch)}
