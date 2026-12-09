@@ -64,8 +64,7 @@ function CV() {
 
       <h2>Habilidades</h2>
       <p>
-        <strong>Técnicas:</strong> {stack.map((s) => s.label).join(', ')}, Firebase Cloud Functions, Vitest, Playwright,
-        Turborepo.
+        <strong>Técnicas:</strong> {stack.map((s) => s.label).join(', ')}, Cloud Functions.
       </p>
       <p>
         <strong>Personales:</strong> {softSkills.join(', ')}.

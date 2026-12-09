@@ -148,27 +148,52 @@ export const terminal = [
   { kind: 'ok', text: '✓ PR listo para revisión' },
 ] as const
 
-// Slugs de skillicons.dev (el mismo servicio del README de GitHub).
-export const stack: { slug: string; label: string }[] = [
-  { slug: 'react', label: 'React' },
-  { slug: 'ts', label: 'TypeScript' },
-  { slug: 'js', label: 'JavaScript' },
-  { slug: 'nextjs', label: 'Next.js' },
-  { slug: 'vite', label: 'Vite' },
-  { slug: 'tailwind', label: 'Tailwind' },
-  { slug: 'firebase', label: 'Firebase' },
-  { slug: 'supabase', label: 'Supabase' },
-  { slug: 'postgres', label: 'PostgreSQL' },
-  { slug: 'prisma', label: 'Prisma' },
-  { slug: 'kotlin', label: 'Kotlin' },
-  { slug: 'androidstudio', label: 'Android' },
-  { slug: 'java', label: 'Java' },
-  { slug: 'php', label: 'PHP' },
-  { slug: 'mysql', label: 'MySQL' },
-  { slug: 'python', label: 'Python' },
-  { slug: 'git', label: 'Git' },
-  { slug: 'vercel', label: 'Vercel' },
+// Slugs de skillicons.dev (el mismo servicio del README de GitHub). Sin slug = no hay ícono.
+// Dos filas sin tecnologías repetidas entre ellas: frontend y móvil / backend, datos y herramientas.
+export type Tech = { slug?: string; label: string }
+export const stackRows: [Tech[], Tech[]] = [
+  [
+    { slug: 'react', label: 'React' },
+    { slug: 'ts', label: 'TypeScript' },
+    { slug: 'js', label: 'JavaScript' },
+    { slug: 'nextjs', label: 'Next.js' },
+    { slug: 'vite', label: 'Vite' },
+    { slug: 'tailwind', label: 'Tailwind' },
+    { slug: 'sass', label: 'Sass' },
+    { slug: 'html', label: 'HTML' },
+    { slug: 'css', label: 'CSS' },
+    { slug: 'kotlin', label: 'Kotlin' },
+    { label: 'Jetpack Compose' },
+    { slug: 'androidstudio', label: 'Android' },
+    { slug: 'figma', label: 'Figma' },
+    { label: 'Motion' },
+  ],
+  [
+    { slug: 'nodejs', label: 'Node.js' },
+    { slug: 'firebase', label: 'Firebase' },
+    { slug: 'supabase', label: 'Supabase' },
+    { label: 'Convex' },
+    { slug: 'postgres', label: 'PostgreSQL' },
+    { slug: 'prisma', label: 'Prisma' },
+    { slug: 'mysql', label: 'MySQL' },
+    { slug: 'sqlite', label: 'SQLite' },
+    { slug: 'php', label: 'PHP' },
+    { slug: 'java', label: 'Java' },
+    { slug: 'python', label: 'Python' },
+    { label: 'Stripe' },
+    { slug: 'docker', label: 'Docker' },
+    { slug: 'vitest', label: 'Vitest' },
+    { slug: 'jest', label: 'Jest' },
+    { label: 'Playwright' },
+    { label: 'Turborepo' },
+    { slug: 'pnpm', label: 'pnpm' },
+    { slug: 'git', label: 'Git' },
+    { slug: 'github', label: 'GitHub' },
+    { slug: 'githubactions', label: 'GitHub Actions' },
+    { slug: 'vercel', label: 'Vercel' },
+  ],
 ]
+export const stack: Tech[] = stackRows.flat()
 
 export const education = [
   { school: 'Universidad Técnica Particular de Loja (UTPL)', degree: 'Ingeniería en Computación', period: '2024 – Actualidad' },

@@ -21,8 +21,9 @@ import {
   profile,
   projects,
   services,
-  stack,
+  stackRows,
   terminal,
+  type Tech,
   type Project,
 } from './content'
 
@@ -86,16 +87,16 @@ function SplitText({ text, delay = 0, className }: { text: string; delay?: numbe
 }
 
 // Máquina de escribir. Reserva el espacio del texto completo para no mover la página mientras escribe.
-function Typewriter({ text, speed = 22, className }: { text: string; speed?: number; className?: string }) {
+function Typewriter({ text, speed = 22, delay = 0, className }: { text: string; speed?: number; delay?: number; className?: string }) {
   const reduce = useReducedMotion()
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: '-60px' })
   const [n, setN] = useState(0)
   useEffect(() => {
     if (!inView || reduce || n >= text.length) return
-    const t = setTimeout(() => setN((v) => v + 1), speed)
+    const t = setTimeout(() => setN((v) => v + 1), n === 0 ? delay + speed : speed)
     return () => clearTimeout(t)
-  }, [inView, reduce, n, text.length, speed])
+  }, [inView, reduce, n, text.length, speed, delay])
   const shown = reduce ? text : text.slice(0, n)
   return (
     <span ref={ref} className={`grid ${className ?? ''}`}>
@@ -326,28 +327,27 @@ function Hero() {
 
       <motion.div style={{ y: avatarY, scale: avatarScale }} className="absolute inset-x-0 bottom-0 z-10 mx-auto w-[min(96vw,64svh,680px)]">
         <motion.div initial={{ opacity: 0, y: 140 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 1.1, ease }}>
-          <motion.div style={{ rotateX: rotX, rotateY: rotY, x: shift, transformPerspective: 1000 }}>
+          <motion.div style={{ rotateX: rotX, rotateY: rotY, x: shift, transformPerspective: 1000 }} className="relative">
             <img
               src="/img/avatar.webp"
-              alt="Avatar 3D de Jhonatan"
+              alt="Avatar 3D de Jhonatan saludando"
               width={900}
               height={900}
               fetchPriority="high"
               draggable={false}
               className="w-full select-none"
             />
+            {/* La mano es otra capa: gira desde el antebrazo para saludar. */}
+            <img
+              src="/img/avatar-mano.webp"
+              alt=""
+              width={900}
+              height={900}
+              draggable={false}
+              className="hand-wave absolute inset-0 w-full select-none"
+            />
           </motion.div>
         </motion.div>
-        <motion.img
-          src="/img/wave.webp"
-          alt=""
-          width={256}
-          height={256}
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1.6, type: 'spring' }}
-          className="wave absolute top-[38%] right-[2%] w-[18%]"
-        />
       </motion.div>
 
       <div aria-hidden className="absolute inset-x-0 bottom-0 z-20 h-48 bg-gradient-to-t from-ink via-ink/80 to-transparent" />
@@ -364,7 +364,7 @@ function Hero() {
             <span className="caret text-fuchsia-400">▍</span>
           </p>
           <p className="mt-1 text-sm text-zinc-300">
-            Construyo productos reales con React, TypeScript y Firebase · {profile.location}
+            <Typewriter delay={1500} speed={28} text={`Construyo productos reales con React, TypeScript y Firebase · ${profile.location}`} />
           </p>
         </div>
         <div className="flex gap-3">
@@ -380,22 +380,31 @@ function Hero() {
   )
 }
 
-function Marquee() {
-  const row = [...stack, ...stack]
-  const Row = ({ reverse }: { reverse?: boolean }) => (
-    <ul className={`marquee flex w-max gap-14 ${reverse ? 'marquee-rev' : ''}`}>
-      {row.map((s, i) => (
-        <li key={i} aria-hidden={i >= stack.length} className="flex items-center gap-3">
-          <img src={`https://skillicons.dev/icons?i=${s.slug}`} alt="" width={36} height={36} loading="lazy" />
-          <span className="font-display text-xl text-zinc-200 uppercase">{s.label}</span>
+function MarqueeRow({ items, reverse }: { items: Tech[]; reverse?: boolean }) {
+  // La lista va dos veces seguidas para que el bucle no tenga salto; la copia es invisible para lectores de pantalla.
+  return (
+    <ul className={`marquee flex w-max ${reverse ? 'marquee-rev' : ''}`}>
+      {[...items, ...items].map((s, i) => (
+        <li key={i} aria-hidden={i >= items.length} className="mr-14 flex items-center gap-3">
+          {s.slug ? (
+            <img src={`https://skillicons.dev/icons?i=${s.slug}`} alt="" width={36} height={36} loading="lazy" />
+          ) : (
+            <span aria-hidden className="grad grid h-9 w-9 place-items-center rounded-lg font-display text-sm text-white">
+              {s.label[0]}
+            </span>
+          )}
+          <span className="font-display text-xl whitespace-nowrap text-zinc-200 uppercase">{s.label}</span>
         </li>
       ))}
     </ul>
   )
+}
+
+function Marquee() {
   return (
-    <section aria-label="Tecnologías que uso" className="marquee-wrap fade-x space-y-6 overflow-hidden border-y border-white/10 py-8">
-      <Row />
-      <Row reverse />
+    <section aria-label="Tecnologías que uso" className="fade-x space-y-6 overflow-hidden border-y border-white/10 py-8">
+      <MarqueeRow items={stackRows[0]} />
+      <MarqueeRow items={stackRows[1]} reverse />
     </section>
   )
 }
@@ -856,15 +865,30 @@ function Footer() {
         className="mx-auto flex max-w-6xl justify-center gap-[1vw]"
       >
         {'JHONATAN'.split('').map((c, i) => (
+          // Capas: entrada / arrastre / hover (motion) › ola continua (CSS) › forma con la letra.
           <motion.span
             key={i}
             aria-hidden
-            variants={{ hidden: { y: 120, rotate: -20, opacity: 0 }, show: { y: 0, rotate: 0, opacity: 1, transition: { type: 'spring', damping: 12 } } }}
-            whileHover={{ y: -24, rotate: i % 2 ? 12 : -12, scale: 1.08 }}
-            className={`grid aspect-square w-[11vw] max-w-32 cursor-default place-items-center font-display text-[7vw] text-ink select-none lg:text-7xl ${footerShapes[i % footerShapes.length]}`}
-            style={{ background: footerColors[i % footerColors.length] }}
+            variants={{
+              hidden: { y: -260, rotate: i % 2 ? 140 : -140, scale: 0.4, opacity: 0 },
+              show: { y: 0, rotate: 0, scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 260, damping: 11 } },
+            }}
+            whileHover={{ y: -34, rotate: i % 2 ? 360 : -360, scale: 1.12, transition: { type: 'spring', stiffness: 220, damping: 14 } }}
+            whileTap={{ scaleX: 1.3, scaleY: 0.7 }}
+            drag
+            dragSnapToOrigin
+            dragElastic={0.8}
+            dragTransition={{ bounceStiffness: 400, bounceDamping: 12 }}
+            className="w-[11vw] max-w-32 cursor-grab touch-none active:cursor-grabbing"
           >
-            {c}
+            <span className="bob block" style={{ animationDelay: `${i * 0.14}s` }}>
+              <span
+                className={`grid aspect-square place-items-center font-display text-[7vw] text-ink shadow-[inset_0_-8px_0_rgba(0,0,0,0.18)] select-none lg:text-7xl ${footerShapes[i % footerShapes.length]}`}
+                style={{ background: footerColors[i % footerColors.length] }}
+              >
+                {c}
+              </span>
+            </span>
           </motion.span>
         ))}
       </motion.p>
